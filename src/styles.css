@@ -1,0 +1,229 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palette: strictly light cream, blush, pale aqua, peach, ink (no burgundy, no dark backgrounds) */
+  --color-cream: #F6F3EC;
+  --color-paper: #FEFDF9;
+  --color-blush: #DDB4CE;
+  --color-pale-aqua: #CBE3E2;
+  --color-peach: #EDD3B8;
+  --color-ink: #1E1B1A;
+  --color-taupe: #B9AA98;
+
+  /* Editorial typography */
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-note: "Caveat", cursive;
+  --font-label: "Montserrat", sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  /* Consistent editorial label tracking */
+  --tracking-editorial: 0.2em;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-cream);
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility photo-daylight {
+  filter: brightness(1.04) contrast(0.97) saturate(0.94);
+}
+
+@utility pastel-wash {
+  background:
+    radial-gradient(circle at 22% 28%, rgba(221, 180, 206, 0.85) 0%, rgba(221, 180, 206, 0) 58%),
+    radial-gradient(circle at 78% 24%, rgba(203, 227, 226, 0.9) 0%, rgba(203, 227, 226, 0) 55%),
+    radial-gradient(circle at 52% 82%, rgba(237, 211, 184, 0.88) 0%, rgba(237, 211, 184, 0) 60%),
+    var(--color-cream);
+}
+
+@utility pastel-cell-a {
+  background:
+    radial-gradient(circle at 20% 25%, rgba(221, 180, 206, 0.85) 0%, rgba(221, 180, 206, 0) 62%),
+    radial-gradient(circle at 82% 75%, rgba(203, 227, 226, 0.85) 0%, rgba(203, 227, 226, 0) 60%),
+    radial-gradient(circle at 55% 40%, rgba(237, 211, 184, 0.72) 0%, rgba(237, 211, 184, 0) 65%),
+    var(--color-cream);
+}
+
+@utility pastel-cell-b {
+  background:
+    radial-gradient(circle at 78% 22%, rgba(237, 211, 184, 0.88) 0%, rgba(237, 211, 184, 0) 60%),
+    radial-gradient(circle at 25% 78%, rgba(221, 180, 206, 0.8) 0%, rgba(221, 180, 206, 0) 62%),
+    radial-gradient(circle at 50% 50%, rgba(203, 227, 226, 0.72) 0%, rgba(203, 227, 226, 0) 65%),
+    var(--color-cream);
+}
+
+/* CSS 3D Hardback Book (Stories worth keeping) */
+.book-stage {
+  perspective: 1400px;
+}
+
+.book-3d {
+  --book-w: clamp(190px, 22vw, 250px);
+  --book-h: clamp(248px, 28.5vw, 326px);
+  --book-d: clamp(32px, 3.6vw, 42px);
+  position: relative;
+  width: var(--book-w);
+  height: var(--book-h);
+  transform-style: preserve-3d;
+  transform: rotateY(-20deg) rotateX(6deg);
+}
+
+.book-face {
+  position: absolute;
+  backface-visibility: hidden;
+}
+
+.book-front {
+  width: var(--book-w);
+  height: var(--book-h);
+  transform: translateZ(calc(var(--book-d) / 2));
+}
+
+.book-back {
+  width: var(--book-w);
+  height: var(--book-h);
+  transform: rotateY(180deg) translateZ(calc(var(--book-d) / 2));
+}
+
+.book-spine {
+  width: var(--book-d);
+  height: var(--book-h);
+  left: 0;
+  top: 0;
+  transform: rotateY(-90deg) translateZ(calc(var(--book-d) / 2));
+  background: linear-gradient(
+    90deg,
+    #e5dccd 0%,
+    #f1ece1 35%,
+    #ebe4d6 70%,
+    #dfd5c4 100%
+  );
+  border-top: 1px solid rgba(185, 170, 152, 0.55);
+  border-bottom: 1px solid rgba(185, 170, 152, 0.55);
+}
+
+.book-pages-right {
+  width: var(--book-d);
+  height: calc(var(--book-h) - 8px);
+  right: 0;
+  top: 4px;
+  transform: rotateY(90deg) translateZ(calc(var(--book-d) / 2 - 2px));
+  background: repeating-linear-gradient(
+    90deg,
+    #fefdf9 0px,
+    #fefdf9 1.5px,
+    #e7dfd0 1.5px,
+    #e7dfd0 3px
+  );
+  border-top: 1px solid rgba(185, 170, 152, 0.45);
+  border-bottom: 1px solid rgba(185, 170, 152, 0.45);
+}
+
+.book-pages-top {
+  width: calc(var(--book-w) - 6px);
+  height: calc(var(--book-d) - 2px);
+  left: 2px;
+  top: 1px;
+  transform: rotateX(90deg) translateZ(calc(var(--book-d) / 2 - 1px));
+  background: repeating-linear-gradient(
+    0deg,
+    #fefdf9 0px,
+    #fefdf9 1.5px,
+    #e7dfd0 1.5px,
+    #e7dfd0 3px
+  );
+}
+
+.book-pages-bottom {
+  width: calc(var(--book-w) - 6px);
+  height: calc(var(--book-d) - 2px);
+  left: 2px;
+  bottom: 1px;
+  transform: rotateX(-90deg) translateZ(calc(var(--book-d) / 2 - 1px));
+  background: repeating-linear-gradient(
+    0deg,
+    #f6f2e9 0px,
+    #f6f2e9 1.5px,
+    #e3dac9 1.5px,
+    #e3dac9 3px
+  );
+}
+
+/* CSS 3D Rotating Manuscript Drum (Find Your Voice) */
+.drum-stage {
+  perspective: 1150px;
+}
+
+.drum-cylinder {
+  --drum-h: 290px;
+  --drum-radius: 215px;
+  position: relative;
+  width: 100%;
+  height: var(--drum-h);
+  transform-style: preserve-3d;
+  transform: rotateX(0deg);
+}
+
+@media (max-width: 767px) {
+  .drum-cylinder {
+    --drum-h: 250px;
+    --drum-radius: 170px;
+  }
+}
+
+.drum-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.drum-sheet-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 23px,
+    rgba(185, 170, 152, 0.38) 23px,
+    rgba(185, 170, 152, 0.38) 24px
+  );
+}
+
+/* Studio fountain pen exact geometry (1024x1024 PNG, measured nib tip at 91.8% x, 7.4% y) */
+.studio-timeline {
+  --pen-size: clamp(60px, 7.6vw, 94px);
+  padding-right: calc(var(--pen-size) * 1.24);
+}
+
+.studio-pen {
+  left: calc(100% - var(--pen-size) * 1.12 - var(--pen-size) * 0.918);
+  top: calc(50% - var(--pen-size) * 0.074 + 2px);
+  width: var(--pen-size);
+  height: var(--pen-size);
+  transform-origin: 91.8% 7.4%;
+  transform: rotate(206deg);
+}
