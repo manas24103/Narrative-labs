@@ -39,13 +39,13 @@ export default function ClosingLetter() {
       ref={sectionRef}
       id="contact"
       aria-labelledby="closing-heading"
-      className="relative w-full pastel-wash px-5 sm:px-8 md:px-12 py-16 md:py-24 flex items-center justify-center overflow-clip"
+      className="relative w-full scroll-mt-14 pastel-wash pl-[52px] pr-5 sm:px-8 md:px-12 py-14 md:py-24 flex items-center justify-center overflow-clip"
     >
       {/* Large Translucent Pastel Circles */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blush/35" />
-        <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-pale-aqua/45" />
-        <div className="absolute top-1/3 right-1/4 w-64 h-64 rounded-full bg-peach/40" />
+        <div className="absolute -top-24 -left-24 w-72 md:w-96 h-72 md:h-96 rounded-full bg-blush/40" />
+        <div className="absolute -bottom-24 -right-24 w-72 md:w-96 h-72 md:h-96 rounded-full bg-pale-aqua/50" />
+        <div className="absolute top-1/3 right-1/4 w-48 md:w-64 h-48 md:h-64 rounded-full bg-peach/45" />
       </div>
 
       {/* Signed Paper Letter Sheet */}
@@ -82,9 +82,6 @@ export default function ClosingLetter() {
           <div className="flex flex-col">
             <span className="font-note font-semibold text-[32px] leading-[1.05] text-ink">
               Narrative Labs
-            </span>
-            <span className="font-label font-light text-[11px] leading-[1.3] tracking-editorial uppercase text-ink mt-1">
-              SIGNED
             </span>
           </div>
 

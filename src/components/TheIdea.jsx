@@ -36,16 +36,13 @@ export default function TheIdea() {
       ref={sectionRef}
       id="the-idea"
       aria-labelledby="the-idea-heading"
-      className="relative w-full bg-cream border-b border-taupe/45 px-5 sm:px-8 md:px-12 py-14 md:py-24 overflow-clip"
+      className="relative w-full scroll-mt-14 bg-cream md:border-b md:border-solid md:border-taupe/45 pl-[52px] pr-5 sm:px-8 md:px-12 py-12 md:py-24 overflow-clip"
     >
-      <div className="max-w-[1320px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-y-8 md:gap-10 items-center">
+      <div className="relative z-10 max-w-[1320px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-y-7 md:gap-10 items-center">
         {/* Left Margin Column */}
         <div data-reveal className="md:col-span-2 flex flex-col md:items-end gap-2">
           <span className="font-label font-light text-[11px] leading-[1.3] tracking-editorial uppercase text-ink">
             05 · THE IDEA
-          </span>
-          <span className="font-note font-semibold text-[24px] leading-[1.05] text-ink">
-            editorial note
           </span>
         </div>
 
@@ -71,7 +68,7 @@ export default function TheIdea() {
           <div className="bg-paper border border-taupe p-4 w-full max-w-sm">
             <img
               src={manuscriptDetail}
-              alt="Torn manuscript sheet in daylight"
+              alt="Blank textured cream cotton paper sheet in daylight"
               loading="lazy"
               className="w-full h-64 md:h-72 object-cover photo-daylight"
             />

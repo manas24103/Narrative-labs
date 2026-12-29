@@ -6,12 +6,12 @@ import manuscriptDetail from '../../assets/manuscript-detail.jpg';
 const DESKTOP_PAGES = [
   { type: 'image', src: typewriterPage, alt: 'Typewriter page with typed literary lines in soft daylight', label: 'FIG. 07 · MANUSCRIPT', note: 'stet · draft one' },
   { type: 'sheet', wash: 'bg-paper', label: 'SHEET 02 · MARGIN', note: 'first draft' },
-  { type: 'image', src: manuscriptDetail, alt: 'Torn manuscript sheet detail', label: 'FIG. 08 · INK STUDY', note: 'voice notes' },
+  { type: 'image', src: manuscriptDetail, alt: 'Blank textured cream cotton paper sheet', label: 'FIG. 08 · PAPER STUDY', note: 'voice notes' },
   { type: 'sheet', wash: 'bg-[#f9f6ef]', label: 'SHEET 04 · PROOF', note: 'line edit' },
   { type: 'image', src: typewriterPage, alt: 'Typewriter manuscript sheet in daylight', label: 'FIG. 09 · FOLIO', note: 'final draft' },
 ];
 
-const MOBILE_PAGES = [DESKTOP_PAGES[0], DESKTOP_PAGES[2], DESKTOP_PAGES[1]];
+const MOBILE_PAGES = DESKTOP_PAGES;
 
 function DrumPage({ page }) {
   if (page.type === 'image') {
@@ -118,13 +118,13 @@ export default function FindYourVoice() {
             mobileDrumRef.current,
             { rotateX: 0 },
             {
-              rotateX: 120,
+              rotateX: 144,
               ease: 'none',
               scrollTrigger: {
                 trigger: section,
-                start: 'top 82%',
-                end: 'bottom 18%',
-                scrub: 0.8,
+                start: 'top 72%',
+                end: 'bottom 20%',
+                scrub: 0.75,
               },
             }
           );
@@ -140,16 +140,19 @@ export default function FindYourVoice() {
     <section
       ref={sectionRef}
       aria-label="Find Your Voice"
-      className="relative w-full bg-cream border-b border-taupe/45 px-5 sm:px-8 md:px-12 py-16 md:py-24 overflow-clip"
+      className="relative w-full bg-cream md:border-b md:border-solid md:border-taupe/45 pl-[52px] pr-5 sm:px-8 md:px-12 py-12 md:py-24 overflow-clip"
     >
-      <div className="max-w-[1320px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-y-8 md:gap-y-12 items-center">
+      <div className="relative z-10 max-w-[1320px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-y-6 md:gap-y-12 items-center">
         {/* Top Captions */}
-        <div data-fyv-reveal className="md:col-span-6">
-          <span className="font-label font-light text-[11px] leading-[1.3] tracking-editorial uppercase text-ink">
+        <div data-fyv-reveal className="md:col-span-6 flex items-baseline justify-between md:block pb-3 md:pb-0 border-b border-dashed border-taupe md:border-0">
+          <span className="font-label font-light text-[10.5px] md:text-[11px] leading-[1.3] tracking-editorial uppercase text-ink">
             CRAFT · 03
           </span>
+          <span className="md:hidden font-label font-light text-[10px] leading-[1.3] tracking-editorial uppercase text-ink/75">
+            TYPEWRITER STUDY
+          </span>
         </div>
-        <div data-fyv-reveal className="md:col-span-6 md:text-right">
+        <div data-fyv-reveal className="hidden md:block md:col-span-6 md:text-right">
           <span className="font-label font-light text-[11px] leading-[1.3] tracking-editorial uppercase text-ink">
             NARRATIVE LABS · TYPEWRITER STUDY
           </span>
@@ -157,21 +160,21 @@ export default function FindYourVoice() {
 
         {/* Left: Giant Stacked FIND YOUR + Voice */}
         <div data-fyv-reveal className="md:col-span-7 flex flex-col justify-center">
-          <div className="font-display font-medium text-ink uppercase leading-[0.92] tracking-[-0.02em] text-[clamp(52px,8vw,118px)]">
+          <div className="font-display font-medium text-ink uppercase leading-[0.9] md:leading-[0.92] tracking-[-0.02em] text-[clamp(56px,17vw,118px)]">
             <span className="block">FIND</span>
             <span className="block">YOUR</span>
-            <span className="block font-note font-semibold normal-case tracking-normal leading-[0.86] text-[clamp(66px,9.2vw,132px)]">
+            <span className="block font-note font-semibold normal-case tracking-normal leading-[0.84] text-[clamp(72px,21vw,132px)]">
               Voice
             </span>
           </div>
-          <p className="font-note font-semibold text-[clamp(26px,2.4vw,32px)] leading-[1.1] text-ink mt-4">
+          <p className="font-note font-semibold text-[clamp(26px,2.4vw,32px)] leading-[1.1] text-ink mt-3 md:mt-4">
             write what only you can
           </p>
         </div>
 
         {/* Right: Scroll-Driven Rotating Drum of Manuscript Pages */}
-        <div className="md:col-span-5 flex items-center justify-center md:justify-end py-6 md:py-10">
-          {/* Desktop 5-face cylindrical drum */}
+        <div className="md:col-span-5 flex items-center justify-center md:justify-end py-5 md:py-10 -mx-2 sm:mx-0">
+          {/* Desktop 5-face cylindrical drum (unchanged) */}
           <div className="hidden md:block w-full max-w-[340px] drum-stage">
             <div ref={drumRef} className="drum-cylinder will-change-transform">
               {DESKTOP_PAGES.map((page, idx) => (
@@ -188,15 +191,15 @@ export default function FindYourVoice() {
             </div>
           </div>
 
-          {/* Mobile simpler 3-face drum */}
-          <div className="md:hidden w-full max-w-[290px] drum-stage">
+          {/* Mobile closed 5-face drum sized cleanly to the screen width */}
+          <div className="md:hidden w-[calc(100vw-56px)] max-w-[340px] drum-stage py-4">
             <div ref={mobileDrumRef} className="drum-cylinder will-change-transform">
               {MOBILE_PAGES.map((page, idx) => (
                 <div
                   key={idx}
                   className="drum-face"
                   style={{
-                    transform: `rotateX(${-idx * 120}deg) translateZ(125px)`,
+                    transform: `rotateX(${-idx * 72}deg) translateZ(135px)`,
                   }}
                 >
                   <DrumPage page={page} />

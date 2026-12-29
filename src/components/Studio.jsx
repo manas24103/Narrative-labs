@@ -42,11 +42,11 @@ export default function Studio() {
           const targetX = svgRect.left + pt.x * scaleX;
           const targetY = svgRect.top + pt.y * scaleY;
 
-          // Measured nib tip in 1024x1024 PNG: 91.8% x, 7.4% y
+          // Measured nib tip in transparent 1024x1024 PNG: 91.7% x, 7.32% y
           const parentRect = pen.offsetParent.getBoundingClientRect();
           const penSize = pen.offsetWidth;
-          const restNibX = parentRect.left + pen.offsetLeft + penSize * 0.918;
-          const restNibY = parentRect.top + pen.offsetTop + penSize * 0.074;
+          const restNibX = parentRect.left + pen.offsetLeft + penSize * 0.917;
+          const restNibY = parentRect.top + pen.offsetTop + penSize * 0.0732;
 
           return {
             dx: targetX - restNibX,
@@ -155,9 +155,9 @@ export default function Studio() {
       ref={sectionRef}
       id="studio"
       aria-labelledby="studio-heading"
-      className="relative w-full bg-cream border-b border-taupe/45 px-5 sm:px-8 md:px-12 py-14 md:py-24 overflow-clip"
+      className="relative w-full scroll-mt-14 bg-cream md:border-b md:border-solid md:border-taupe/45 pl-[52px] pr-5 sm:px-8 md:px-12 py-12 md:py-24 overflow-clip"
     >
-      <div className="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-9 md:gap-12 lg:gap-14 items-center">
+      <div className="relative z-10 max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-9 md:gap-12 lg:gap-14 items-center">
         {/* Left: Small Portrait Placeholder */}
         <div data-studio-reveal className="md:col-span-4 flex justify-center md:justify-start">
           <div
@@ -205,58 +205,60 @@ export default function Studio() {
 
           {/* Single-Row Timeline: Albatross -> Hymn of Heart -> Narrative Labs */}
           <div ref={timelineWrapRef} className="w-full pt-[22px]">
-            <div className="studio-timeline relative inline-flex items-center max-w-full">
-              <div className="relative inline-flex items-center flex-nowrap gap-1.5 sm:gap-3 md:gap-4 py-3 whitespace-nowrap">
-                <span className="relative z-[2] font-display font-medium italic text-[clamp(12.5px,1.85vw,22px)] leading-[1.2] text-ink">
-                  Albatross
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="relative z-[2] font-label font-light text-[clamp(9.5px,1.1vw,12px)] text-ink/65"
-                >
-                  →
-                </span>
-                <span className="relative z-[2] font-display font-medium italic text-[clamp(12.5px,1.85vw,22px)] leading-[1.2] text-ink">
-                  Hymn of Heart
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="relative z-[2] font-label font-light text-[clamp(9.5px,1.1vw,12px)] text-ink/65"
-                >
-                  →
-                </span>
-                <span className="relative z-[2] font-display font-medium text-[clamp(12.5px,1.85vw,22px)] leading-[1.2] text-ink">
-                  Narrative Labs
-                </span>
+            <div className="studio-timeline relative inline-flex items-end max-w-full">
+              <div className="relative inline-flex flex-col items-stretch">
+                <div className="relative inline-flex items-center flex-nowrap gap-1.5 sm:gap-3 md:gap-4 pt-2 pb-2 whitespace-nowrap">
+                  <span className="relative z-[2] font-display font-medium italic text-[clamp(12.5px,1.85vw,22px)] leading-[1.2] text-ink">
+                    Albatross
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="relative z-[2] font-label font-light text-[clamp(9.5px,1.1vw,12px)] text-ink/65"
+                  >
+                    →
+                  </span>
+                  <span className="relative z-[2] font-display font-medium italic text-[clamp(12.5px,1.85vw,22px)] leading-[1.2] text-ink">
+                    Hymn of Heart
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="relative z-[2] font-label font-light text-[clamp(9.5px,1.1vw,12px)] text-ink/65"
+                  >
+                    →
+                  </span>
+                  <span className="relative z-[2] font-display font-medium text-[clamp(12.5px,1.85vw,22px)] leading-[1.2] text-ink">
+                    Narrative Labs
+                  </span>
+                </div>
 
-                {/* Hand-drawn ink line passing through the three names */}
+                {/* Hand-drawn ink line positioned clearly BELOW the three names */}
                 <svg
                   ref={inkSvgRef}
                   aria-hidden="true"
-                  viewBox="0 0 420 28"
+                  viewBox="0 0 420 20"
                   fill="none"
                   preserveAspectRatio="none"
-                  className="pointer-events-none absolute -left-0.5 top-1/2 -translate-y-1/2 w-[calc(100%+6px)] h-7 z-[1] overflow-visible"
+                  className="pointer-events-none block w-full h-5 overflow-visible"
                 >
                   <path
                     ref={inkPathRef}
-                    d="M 2 18 C 78 11, 138 23, 212 15 C 285 8, 348 19, 418 14"
+                    d="M 2 11 C 88 7, 152 15, 224 10 C 296 6, 354 13, 418 9"
                     stroke="#1E1B1A"
-                    strokeOpacity="0.34"
-                    strokeWidth="1.5"
+                    strokeOpacity="0.65"
+                    strokeWidth="1.6"
                     strokeLinecap="round"
                   />
                 </svg>
               </div>
 
-              {/* Fountain pen that draws the ink line once, then rests beside the row */}
+              {/* Truly transparent fountain pen that draws the ink line once, then rests beside it */}
               <img
                 ref={penRef}
                 src={fountainPen}
                 alt="Fountain pen resting beside the Narrative Labs timeline"
                 width="94"
                 height="94"
-                className="studio-pen absolute object-contain mix-blend-multiply pointer-events-none z-[4] will-change-[transform,opacity]"
+                className="studio-pen absolute object-contain pointer-events-none z-[4] will-change-[transform,opacity]"
               />
             </div>
           </div>

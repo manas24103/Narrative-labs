@@ -1,13 +1,81 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+
+const OLD_QUOTE = '\u201CThrilled to announce our company has reached another milestone!\u201D';
 
 export default function BeforeAndAfter() {
   const [isRewritten, setIsRewritten] = useState(false);
+  const [strikeLines, setStrikeLines] = useState([]);
   const sectionRef = useRef(null);
-  const strikePathRef = useRef(null);
-  const origTextRef = useRef(null);
+  const origParaRef = useRef(null);
+  const origSpanRef = useRef(null);
+  const strikeSvgRef = useRef(null);
   const rewrittenRef = useRef(null);
   const isFirstRender = useRef(true);
+
+  // Measure every rendered visual line of the old sentence so the strike hits the middle of EVERY line
+  const measureStrikeLines = useCallback(() => {
+    const para = origParaRef.current;
+    const span = origSpanRef.current;
+    if (!para || !span) return;
+
+    const paraRect = para.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(span);
+    const rects = Array.from(range.getClientRects()).filter((r) => r.width > 2 && r.height > 2);
+
+    // Group fragments belonging to the same visual line
+    const grouped = [];
+    rects.forEach((r) => {
+      const existing = grouped.find((g) => Math.abs(g.midY - (r.top + r.height / 2)) < r.height * 0.45);
+      if (existing) {
+        existing.left = Math.min(existing.left, r.left);
+        existing.right = Math.max(existing.right, r.right);
+        existing.top = Math.min(existing.top, r.top);
+        existing.bottom = Math.max(existing.bottom, r.bottom);
+        existing.midY = (existing.top + existing.bottom) / 2;
+      } else {
+        grouped.push({
+          left: r.left,
+          right: r.right,
+          top: r.top,
+          bottom: r.bottom,
+          midY: r.top + r.height / 2,
+        });
+      }
+    });
+
+    const lines = grouped.map((g, i) => {
+      const x1 = Math.max(0, g.left - paraRect.left - 3);
+      const x2 = Math.min(paraRect.width + 6, g.right - paraRect.left + 4);
+      // Slight optical adjustment (53% of line box height hits right through the lowercase x-height middle)
+      const y = g.top - paraRect.top + (g.bottom - g.top) * 0.53;
+      const midX = (x1 + x2) / 2;
+      const bow = i % 2 === 0 ? -1.4 : 1.2;
+      return {
+        id: i,
+        d: `M ${x1.toFixed(1)} ${(y + 0.6).toFixed(1)} Q ${midX.toFixed(1)} ${(y + bow).toFixed(1)} ${x2.toFixed(1)} ${(y - 0.5).toFixed(1)}`,
+      };
+    });
+
+    setStrikeLines(lines);
+  }, []);
+
+  useEffect(() => {
+    measureStrikeLines();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(measureStrikeLines);
+    }
+
+    const observer = new ResizeObserver(() => measureStrikeLines());
+    if (origParaRef.current) observer.observe(origParaRef.current);
+    window.addEventListener('resize', measureStrikeLines);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measureStrikeLines);
+    };
+  }, [measureStrikeLines]);
 
   // Gentle scroll reveal on the card
   useLayoutEffect(() => {
@@ -36,26 +104,46 @@ export default function BeforeAndAfter() {
     return () => mm.revert();
   }, []);
 
-  // Animate strike-through & reveal of rewritten line on toggle
+  // Keep SVG dash state synced whenever lines re-measure on resize
   useLayoutEffect(() => {
-    const strike = strikePathRef.current;
-    const origText = origTextRef.current;
-    const rewritten = rewrittenRef.current;
-    if (!strike || !origText || !rewritten) return;
+    const svg = strikeSvgRef.current;
+    if (!svg) return;
+    const paths = Array.from(svg.querySelectorAll('path'));
+    paths.forEach((p) => {
+      const len = p.getTotalLength();
+      gsap.set(p, {
+        strokeDasharray: len,
+        strokeDashoffset: isRewritten ? 0 : len,
+      });
+    });
+  }, [strikeLines]);
 
-    const length = strike.getTotalLength();
+  // Animate strike-through across EVERY line & reveal rewritten line on toggle
+  useLayoutEffect(() => {
+    const svg = strikeSvgRef.current;
+    const origPara = origParaRef.current;
+    const rewritten = rewrittenRef.current;
+    if (!svg || !origPara || !rewritten) return;
+
+    const paths = Array.from(svg.querySelectorAll('path'));
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (isFirstRender.current) {
       isFirstRender.current = false;
-      gsap.set(strike, { strokeDasharray: length, strokeDashoffset: length });
+      paths.forEach((p) => {
+        const len = p.getTotalLength();
+        gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+      });
       gsap.set(rewritten, { opacity: 0, height: 0, overflow: 'hidden' });
       return;
     }
 
     if (reduceMotion) {
-      gsap.set(strike, { strokeDasharray: length, strokeDashoffset: isRewritten ? 0 : length });
-      gsap.set(origText, { opacity: isRewritten ? 0.5 : 1 });
+      paths.forEach((p) => {
+        const len = p.getTotalLength();
+        gsap.set(p, { strokeDasharray: len, strokeDashoffset: isRewritten ? 0 : len });
+      });
+      gsap.set(origPara, { opacity: isRewritten ? 0.5 : 1 });
       gsap.set(rewritten, {
         opacity: isRewritten ? 1 : 0,
         height: isRewritten ? 'auto' : 0,
@@ -67,22 +155,40 @@ export default function BeforeAndAfter() {
     const tl = gsap.timeline();
 
     if (isRewritten) {
-      gsap.set(strike, { strokeDasharray: length });
-      tl.to(strike, { strokeDashoffset: 0, duration: 0.58, ease: 'power2.inOut' }, 0)
-        .to(origText, { opacity: 0.45, duration: 0.45, ease: 'power2.out' }, 0.12)
+      paths.forEach((p, i) => {
+        const len = p.getTotalLength();
+        gsap.set(p, { strokeDasharray: len });
+        tl.to(
+          p,
+          { strokeDashoffset: 0, duration: 0.42, ease: 'power2.inOut' },
+          i * 0.16
+        );
+      });
+
+      const revealAt = Math.max(0.28, paths.length * 0.16 + 0.14);
+      tl.to(origPara, { opacity: 0.46, duration: 0.42, ease: 'power2.out' }, 0.12)
         .to(
           rewritten,
-          { height: 'auto', opacity: 1, duration: 0.55, ease: 'power2.out' },
-          0.32
+          { height: 'auto', opacity: 1, duration: 0.52, ease: 'power2.out' },
+          revealAt
         );
     } else {
       tl.to(
         rewritten,
-        { opacity: 0, height: 0, duration: 0.38, ease: 'power2.inOut' },
+        { opacity: 0, height: 0, duration: 0.36, ease: 'power2.inOut' },
         0
       )
-        .to(strike, { strokeDashoffset: length, duration: 0.36, ease: 'power2.inOut' }, 0.1)
-        .to(origText, { opacity: 1, duration: 0.36, ease: 'power2.out' }, 0.12);
+        .to(
+          paths.slice().reverse(),
+          {
+            strokeDashoffset: (_, el) => el.getTotalLength(),
+            duration: 0.28,
+            stagger: 0.08,
+            ease: 'power2.inOut',
+          },
+          0.08
+        )
+        .to(origPara, { opacity: 1, duration: 0.36, ease: 'power2.out' }, 0.12);
     }
 
     return () => tl.kill();
@@ -92,9 +198,9 @@ export default function BeforeAndAfter() {
     <section
       ref={sectionRef}
       aria-label="Before and After"
-      className="relative w-full bg-cream border-b border-taupe/45 px-5 sm:px-8 md:px-12 py-14 md:py-24 overflow-clip"
+      className="relative w-full bg-cream md:border-b md:border-solid md:border-taupe/45 pl-[52px] pr-5 sm:px-8 md:px-12 py-12 md:py-24 overflow-clip"
     >
-      <div className="max-w-4xl mx-auto">
+      <div className="relative z-10 max-w-4xl mx-auto">
         <div
           data-reveal
           className="flex flex-wrap items-baseline justify-between gap-2 mb-8 md:mb-10"
@@ -117,27 +223,26 @@ export default function BeforeAndAfter() {
               {isRewritten ? 'cut — sounds like everyone else' : 'draft · before'}
             </span>
             <p
-              ref={origTextRef}
-              className="relative font-display font-medium text-[clamp(22px,2.4vw,30px)] leading-[1.28] text-ink w-fit max-w-full"
+              ref={origParaRef}
+              className="relative font-display font-medium text-[clamp(22px,2.4vw,30px)] leading-[1.32] text-ink max-w-full"
             >
-              <span>
-                &ldquo;Thrilled to announce our company has reached another milestone!&rdquo;
-              </span>
-              {/* Hand-drawn strike line across the old sentence */}
+              <span ref={origSpanRef}>{OLD_QUOTE}</span>
+              {/* Hand-drawn strike line through the middle of EVERY wrapped line */}
               <svg
+                ref={strikeSvgRef}
                 aria-hidden="true"
-                viewBox="0 0 680 28"
-                fill="none"
-                preserveAspectRatio="none"
-                className="pointer-events-none absolute -left-1 -right-1 top-1/2 -translate-y-1/2 w-[calc(100%+8px)] h-7"
+                className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
               >
-                <path
-                  ref={strikePathRef}
-                  d="M 4 15 C 165 11, 355 18, 520 13 C 590 11, 640 15, 676 13"
-                  stroke="#1E1B1A"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
+                {strikeLines.map((line) => (
+                  <path
+                    key={line.id}
+                    d={line.d}
+                    fill="none"
+                    stroke="#1E1B1A"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                  />
+                ))}
               </svg>
             </p>
           </div>
